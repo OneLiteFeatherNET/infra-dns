@@ -1,0 +1,30 @@
+---
+- name: Install knot-resolver
+  ansible.builtin.apt:
+    name: knot-resolver
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Render kresd.conf
+  ansible.builtin.template:
+    src: kresd.conf.j2
+    dest: "{{ kresd_conf_dir }}/kresd.conf"
+    owner: root
+    group: knot-resolver
+    mode: '0640'
+  notify: Restart kresd
+
+- name: Ensure knot-resolver is running and enabled
+  ansible.builtin.systemd:
+    name: kresd@1
+    state: started
+    enabled: true
+
+- name: Check kresd is listening on port 53
+  ansible.builtin.wait_for:
+    host: "{{ kresd_listen_addr }}"
+    port: "{{ kresd_listen_port }}"
+    timeout: 15
+    state: started
+  changed_when: false

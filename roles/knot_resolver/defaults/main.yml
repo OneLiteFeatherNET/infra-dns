@@ -1,0 +1,23 @@
+---
+kresd_listen_addr: "0.0.0.0"
+kresd_listen_port: 53
+kresd_tls_port: 853
+kresd_conf_dir: /etc/knot-resolver
+kresd_cache_size_mb: 100
+
+# Address of the local Knot DNS authoritative server
+kresd_authoritative_addr: "127.0.0.1"
+kresd_authoritative_port: 5353
+
+# Internal zones to forward to the authoritative server
+# Populated from knot_zones in group_vars
+kresd_stub_zones: []
+
+# Upstream resolvers for external queries (DoT)
+# Defaults to Cloudflare and Quad9 DoT
+kresd_upstream_resolvers:
+  - "1.1.1.1@853#cloudflare-dns.com"
+  - "9.9.9.9@853#dns.quad9.net"
+
+# Enable DNS over TLS listener
+kresd_tls_enabled: false

@@ -1,0 +1,41 @@
+-- {{ ansible_managed }}
+-- Knot Resolver configuration
+-- Authoritative zones served by Knot DNS on 127.0.0.1:{{ kresd_authoritative_port }}
+
+-- Listeners
+net.listen('{{ kresd_listen_addr }}', {{ kresd_listen_port }}, { kind = 'dns' })
+{% if kresd_tls_enabled %}
+net.listen('{{ kresd_listen_addr }}', {{ kresd_tls_port }}, { kind = 'tls' })
+{% endif %}
+
+-- Cache
+cache.size = {{ kresd_cache_size_mb }} * MB
+
+-- Modules
+modules = {
+  'hints > iterate',  -- use /etc/hosts as hints
+  'stats',
+  'predict',
+}
+
+-- Internal zones: forward to local Knot DNS (authoritative)
+{% if kresd_stub_zones | length > 0 %}
+local authoritative = policy.todnames({
+{% for zone in kresd_stub_zones %}
+  '{{ zone.name }}.',
+{% endfor %}
+})
+policy.add(policy.suffix(
+  policy.STUB('{{ kresd_authoritative_addr }}@{{ kresd_authoritative_port }}'),
+  authoritative
+))
+{% endif %}
+
+-- External zones: forward to upstream resolvers via DoT
+policy.add(policy.all(
+  policy.TLS_FORWARD({
+{% for resolver in kresd_upstream_resolvers %}
+    '{{ resolver }}',
+{% endfor %}
+  })
+))

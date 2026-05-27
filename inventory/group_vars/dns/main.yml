@@ -16,7 +16,7 @@ vm_tags:
 # Knot DNS - Zone configuration
 knot_version:     "3.*"
 knot_run_as_user: knot
-knot_listen_addr: "0.0.0.0@53"
+knot_listen_addr: "127.0.0.1@5353"
 
 knot_zones:
   - name: onelite.feather
@@ -53,6 +53,21 @@ knot_soa:
   expire:  604800
   neg_ttl:   300
   ttl:      3600
+
+# Knot Resolver - recursive resolver (listens on 0.0.0.0:53, forwards internal zones to knotd)
+kresd_listen_addr: "0.0.0.0"
+kresd_listen_port: 53
+kresd_cache_size_mb: 200
+kresd_authoritative_addr: "127.0.0.1"
+kresd_authoritative_port: 5353
+
+# Forward all internal zones to local Knot DNS
+kresd_stub_zones: "{{ knot_zones }}"
+
+# Upstream resolvers for external queries (DoT)
+kresd_upstream_resolvers:
+  - "1.1.1.1@853#cloudflare-dns.com"
+  - "9.9.9.9@853#dns.quad9.net"
 
 # opkssh - SSH access via Entra ID (see RB-08)
 # Entra Security Group Object ID comes from Semaphore environment
