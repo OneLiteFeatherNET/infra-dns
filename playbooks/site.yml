@@ -1,0 +1,3 @@
+---
+- import_playbook: 10-provision-dns-vm.yml
+- import_playbook: 20-install-knot-dns.yml

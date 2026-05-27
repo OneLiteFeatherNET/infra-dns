@@ -1,0 +1,62 @@
+---
+- name: Install knot
+  ansible.builtin.apt:
+    name: "knot={{ knot_version }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Ensure zone directory exists
+  ansible.builtin.file:
+    path: "{{ knot_zone_dir }}"
+    state: directory
+    owner: "{{ knot_run_as_user }}"
+    group: "{{ knot_run_as_user }}"
+    mode: '0750'
+
+- name: Render knot.conf
+  ansible.builtin.template:
+    src: knot.conf.j2
+    dest: "{{ knot_conf_dir }}/knot.conf"
+    owner: root
+    group: "{{ knot_run_as_user }}"
+    mode: '0640'
+    validate: knotc -c %s conf-check
+  notify: Reload knot
+
+- name: Render forward zones
+  ansible.builtin.template:
+    src: forward.zone.j2
+    dest: "{{ knot_zone_dir }}/{{ item.file }}"
+    owner: "{{ knot_run_as_user }}"
+    group: "{{ knot_run_as_user }}"
+    mode: '0640'
+  loop: "{{ knot_zones }}"
+  when: "'in-addr.arpa' not in item.name"
+  notify: Reload knot
+
+- name: Render reverse zones
+  ansible.builtin.template:
+    src: reverse.zone.j2
+    dest: "{{ knot_zone_dir }}/{{ item.file }}"
+    owner: "{{ knot_run_as_user }}"
+    group: "{{ knot_run_as_user }}"
+    mode: '0640'
+  loop: "{{ knot_zones }}"
+  when: "'in-addr.arpa' in item.name"
+  notify: Reload knot
+
+- name: Ensure knot is running and enabled
+  ansible.builtin.systemd:
+    name: knot
+    state: started
+    enabled: true
+
+- name: Check knot status
+  ansible.builtin.command: knotc status
+  register: knot_status
+  changed_when: false
+
+- name: Show knot status
+  ansible.builtin.debug:
+    msg: "{{ knot_status.stdout }}"

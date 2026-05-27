@@ -1,0 +1,8 @@
+---
+profile: production
+
+exclude_paths:
+  - collections/
+
+skip_list:
+  - yaml[line-length]   # lange Zeilen in Templates tolerieren

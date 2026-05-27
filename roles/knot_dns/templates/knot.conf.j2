@@ -1,0 +1,19 @@
+# {{ ansible_managed }}
+server:
+  rundir: /run/knot
+  user: {{ knot_run_as_user }}:{{ knot_run_as_user }}
+  listen: {{ knot_listen_addr }}
+
+log:
+  - target: syslog
+    any: info
+
+database:
+  storage: {{ knot_zone_dir }}
+
+zone:
+{% for zone in knot_zones %}
+  - domain: {{ zone.name }}
+    file: {{ knot_zone_dir }}/{{ zone.file }}
+    journal-content: all
+{% endfor %}

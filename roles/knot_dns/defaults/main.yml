@@ -1,0 +1,7 @@
+---
+knot_version:     "3.*"
+knot_run_as_user: knot
+knot_listen_addr: "0.0.0.0@53"
+knot_zones:       []
+knot_zone_dir:    /var/lib/knot/zones
+knot_conf_dir:    /etc/knot

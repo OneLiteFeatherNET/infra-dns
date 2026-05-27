@@ -1,0 +1,62 @@
+---
+# VM-Spec DNS-Server
+# vm_ip_cidr, vm_gateway, vm_dns_servers come from Semaphore environment "olf-proxmox"
+vm_id:        5001
+vm_name:      dns01.onelite.feather
+vm_cores:     2
+vm_memory:    2048
+vm_disk_size: 20G
+vm_tags:
+  - debian13
+  - linux
+  - dns
+  - knot
+  - production
+
+# Knot DNS - Zone configuration
+knot_version:     "3.*"
+knot_run_as_user: knot
+knot_listen_addr: "0.0.0.0@53"
+
+knot_zones:
+  - name: onelite.feather
+    file: onelite.feather.zone
+  - name: 15.168.192.in-addr.arpa
+    file: 15.168.192.in-addr.arpa.zone
+
+# Hosts in the network (generates A-Records + PTR-Records)
+# Override IPs via Semaphore environment or group_vars on the Semaphore host
+knot_hosts:
+  - name: proxmox01
+    ip: "{{ proxmox_host_ip }}"
+    comment: Proxmox Host
+  - name: semaphore01
+    ip: "{{ semaphore_host_ip }}"
+    comment: Semaphore UI
+  - name: dns01
+    ip: "{{ dns_host_ip }}"
+    comment: DNS Server (this host)
+
+# Service aliases (generates CNAME records)
+knot_services:
+  - name: semaphore
+    target: semaphore01
+  - name: ns1
+    target: dns01
+
+# SOA & NS
+knot_soa:
+  primary_ns: dns01.onelite.feather.
+  hostmaster:  hostmaster.onelite.feather.
+  refresh:  3600
+  retry:     900
+  expire:  604800
+  neg_ttl:   300
+  ttl:      3600
+
+# opkssh - SSH access via Entra ID (see RB-08)
+# Entra Security Group Object ID comes from Semaphore environment
+opkssh_auth_entries:
+  - linux_user: themeinerlp
+    group_var: opkssh_admin_group_object_id
+opkssh_disable_password_auth: false   # set to true after first successful opkssh login

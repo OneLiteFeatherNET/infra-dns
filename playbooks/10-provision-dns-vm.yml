@@ -1,0 +1,9 @@
+---
+- name: Provision DNS VM on Proxmox
+  hosts: localhost
+  gather_facts: false
+  roles:
+    - role: olf.infra.vm_provision
+      vars:
+        vm_provision_add_host: false
+        vm_provision_set_tags: true

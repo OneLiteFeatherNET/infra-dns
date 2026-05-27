@@ -1,0 +1,25 @@
+; {{ ansible_managed }}
+; Reverse-Zone: {{ item.name }}
+$ORIGIN {{ item.name }}.
+$TTL {{ knot_soa.ttl }}
+
+; SOA
+@   IN  SOA  {{ knot_soa.primary_ns }} {{ knot_soa.hostmaster }} (
+              {{ ansible_date_time.date | replace('-', '') }}01  ; Serial YYYYMMDDnn
+              {{ knot_soa.refresh }}   ; Refresh
+              {{ knot_soa.retry }}     ; Retry
+              {{ knot_soa.expire }}    ; Expire
+              {{ knot_soa.neg_ttl }} ) ; Negative TTL
+
+; Nameserver
+@   IN  NS   {{ knot_soa.primary_ns }}
+
+; --- PTR-Records ---
+{% for host in knot_hosts %}
+{% if host.ip != 'REPLACE_WITH_DC_IP' %}
+{% set octets = host.ip.split('.') %}
+{% if item.name == octets[2] + '.' + octets[1] + '.' + octets[0] + '.in-addr.arpa' %}
+{{ "%-5s" | format(octets[3]) }}  IN  PTR  {{ host.name }}.{{ knot_zones[0].name }}.
+{% endif %}
+{% endif %}
+{% endfor %}

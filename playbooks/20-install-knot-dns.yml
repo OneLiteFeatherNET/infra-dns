@@ -1,0 +1,8 @@
+---
+- name: Install and configure Knot DNS
+  hosts: dns
+  become: true
+  gather_facts: true
+  roles:
+    - role: olf.infra.opkssh
+    - role: knot_dns

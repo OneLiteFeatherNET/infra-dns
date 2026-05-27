@@ -1,0 +1,10 @@
+---
+# Repo-spezifische Defaults (olf-dns).
+# Alle Proxmox-Credentials und Netzwerk-Secrets kommen aus dem
+# Semaphore Environment "olf-proxmox" (siehe SEMAPHORE.md).
+
+vm_user:            themeinerlp
+vm_ssh_pubkey_file: "~/.ssh/id_ed25519_semaphore_ansible.pub"
+vm_searchdomain:    onelite.feather
+vm_template_name:   debian13-cloudinit
+template_vmid:      9000

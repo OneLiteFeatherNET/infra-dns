@@ -1,0 +1,7 @@
+*.retry
+.vault-pass
+*.local
+inventory/group_vars/all/secrets.yml.dec
+collections/
+id_*
+!*.pub
