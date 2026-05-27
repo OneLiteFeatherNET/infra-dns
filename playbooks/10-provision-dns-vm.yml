@@ -2,6 +2,8 @@
 - name: Provision DNS VM on Proxmox
   hosts: localhost
   gather_facts: false
+  vars:
+    vm_ip_cidr: "{{ dns_ip_cidr }}"
   roles:
     - role: olf.infra.vm_provision
       vars:

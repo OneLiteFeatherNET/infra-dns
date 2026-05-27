@@ -1,0 +1,44 @@
+---
+# VM spec – resolver01 (Knot Resolver, recursive)
+# vm_ip_cidr, vm_gateway, vm_dns_servers come from Semaphore environment "olf-proxmox"
+vm_id: 5002
+vm_name: resolver01.onelite.feather
+vm_cores: 1
+vm_memory: 512
+vm_disk_size: 10G
+vm_tags:
+  - debian13
+  - linux
+  - dns
+  - resolver
+  - knot
+  - production
+
+# Knot Resolver - recursive, listens on all interfaces port 53
+kresd_listen_addr: "0.0.0.0"
+kresd_listen_port: 53
+kresd_cache_size_mb: 200
+
+# Forward internal zones to dns01 (authoritative)
+# dns_host_ip comes from Semaphore environment
+kresd_authoritative_addr: "{{ dns_host_ip }}"
+kresd_authoritative_port: 53
+
+# All internal zones are forwarded to dns01
+kresd_stub_zones: "{{ knot_zones_resolver }}"
+
+# Upstream resolvers for external queries (DoT)
+kresd_upstream_resolvers:
+  - "1.1.1.1@853#cloudflare-dns.com"
+  - "9.9.9.9@853#dns.quad9.net"
+
+# Internal zone list (mirrored from dns01 config, without needing the full knot_zones var)
+knot_zones_resolver:
+  - name: onelite.feather
+  - name: 15.168.192.in-addr.arpa
+
+# opkssh - SSH access via Entra ID (see RB-08)
+opkssh_auth_entries:
+  - linux_user: themeinerlp
+    group_var: opkssh_admin_group_object_id
+opkssh_disable_password_auth: false

@@ -1,11 +1,11 @@
 ---
-# VM-Spec DNS-Server
+# VM spec – dns01 (authoritative Knot DNS)
 # vm_ip_cidr, vm_gateway, vm_dns_servers come from Semaphore environment "olf-proxmox"
-vm_id:        5001
-vm_name:      dns01.onelite.feather
-vm_cores:     2
-vm_memory:    2048
-vm_disk_size: 20G
+vm_id: 5001
+vm_name: dns01.onelite.feather
+vm_cores: 1
+vm_memory: 512
+vm_disk_size: 10G
 vm_tags:
   - debian13
   - linux
@@ -13,10 +13,10 @@ vm_tags:
   - knot
   - production
 
-# Knot DNS - Zone configuration
-knot_version:     "3.*"
+# Knot DNS - authoritative, listens on all interfaces port 53
+knot_version: "3.*"
 knot_run_as_user: knot
-knot_listen_addr: "127.0.0.1@5353"
+knot_listen_addr: "0.0.0.0@53"
 
 knot_zones:
   - name: onelite.feather
@@ -35,7 +35,10 @@ knot_hosts:
     comment: Semaphore UI
   - name: dns01
     ip: "{{ dns_host_ip }}"
-    comment: DNS Server (this host)
+    comment: Authoritative DNS
+  - name: resolver01
+    ip: "{{ resolver_host_ip }}"
+    comment: Recursive Resolver
 
 # Service aliases (generates CNAME records)
 knot_services:
@@ -43,35 +46,21 @@ knot_services:
     target: semaphore01
   - name: ns1
     target: dns01
+  - name: dns
+    target: resolver01
 
 # SOA & NS
 knot_soa:
   primary_ns: dns01.onelite.feather.
-  hostmaster:  hostmaster.onelite.feather.
-  refresh:  3600
-  retry:     900
-  expire:  604800
-  neg_ttl:   300
-  ttl:      3600
-
-# Knot Resolver - recursive resolver (listens on 0.0.0.0:53, forwards internal zones to knotd)
-kresd_listen_addr: "0.0.0.0"
-kresd_listen_port: 53
-kresd_cache_size_mb: 200
-kresd_authoritative_addr: "127.0.0.1"
-kresd_authoritative_port: 5353
-
-# Forward all internal zones to local Knot DNS
-kresd_stub_zones: "{{ knot_zones }}"
-
-# Upstream resolvers for external queries (DoT)
-kresd_upstream_resolvers:
-  - "1.1.1.1@853#cloudflare-dns.com"
-  - "9.9.9.9@853#dns.quad9.net"
+  hostmaster: hostmaster.onelite.feather.
+  refresh: 3600
+  retry: 900
+  expire: 604800
+  neg_ttl: 300
+  ttl: 3600
 
 # opkssh - SSH access via Entra ID (see RB-08)
-# Entra Security Group Object ID comes from Semaphore environment
 opkssh_auth_entries:
   - linux_user: themeinerlp
     group_var: opkssh_admin_group_object_id
-opkssh_disable_password_auth: false   # set to true after first successful opkssh login
+opkssh_disable_password_auth: false

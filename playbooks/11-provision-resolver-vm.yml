@@ -1,0 +1,18 @@
+---
+- name: Provision Resolver VM on Proxmox
+  hosts: localhost
+  gather_facts: false
+  vars:
+    # Override vm_* vars from resolver group_vars for provisioning
+    vm_id: "{{ hostvars['resolver01.onelite.feather']['vm_id'] | default(5002) }}"
+    vm_name: "{{ hostvars['resolver01.onelite.feather']['vm_name'] | default('resolver01.onelite.feather') }}"
+    vm_cores: "{{ hostvars['resolver01.onelite.feather']['vm_cores'] | default(1) }}"
+    vm_memory: "{{ hostvars['resolver01.onelite.feather']['vm_memory'] | default(512) }}"
+    vm_disk_size: "{{ hostvars['resolver01.onelite.feather']['vm_disk_size'] | default('10G') }}"
+    vm_tags: "{{ hostvars['resolver01.onelite.feather']['vm_tags'] | default([]) }}"
+    vm_ip_cidr: "{{ resolver_ip_cidr }}"
+  roles:
+    - role: olf.infra.vm_provision
+      vars:
+        vm_provision_add_host: false
+        vm_provision_set_tags: true
