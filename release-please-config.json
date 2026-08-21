@@ -8,5 +8,6 @@
       "package-name": "infra-dns",
       "changelog-path": "CHANGELOG.md"
     }
-  }
+  },
+  "bootstrap-sha": "71743f72eedd78a25473e2b28e2b3db6bc528933"
 }
